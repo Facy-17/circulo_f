@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Círculo Familiar - Ubicación en Tiempo Real</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        :root {
+            --primary: #00F5FF;
+            --primary-glow: rgba(0, 245, 255, 0.5);
+            --secondary: #FF2E97;
+            --secondary-glow: rgba(255, 46, 151, 0.5);
+            --accent: #FFD700;
+            --accent-glow: rgba(255, 215, 0, 0.5);
+            --purple: #BD00FF;
+            --purple-glow: rgba(189, 0, 255, 0.5);
+            --green: #00FF7F;
+            --green-glow: rgba(0, 255, 127, 0.5);
+            --orange: #FF6B35;
+            --blue: #0099FF;
+            --dark: #0A0E1A;
+            --darker: #050710;
+            --light: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--darker);
+            color: var(--light);
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+            padding-bottom: 20px;
+        }
+
+        /* Animated Background - ULTRA MEJORADO */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.6;
+            animation: float 25s infinite ease-in-out;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, var(--primary), var(--blue));
+            top: -200px;
+            left: -200px;
+            animation-delay: 0s;
+        }
+
+        .orb-2 {
+            width: 450px;
+            height: 450px;
+            background: radial-gradient(circle, var(--secondary), var(--purple));
+            bottom: -150px;
+            right: -150px;
+            animation-delay: 8s;
+        }
+
+        .orb-3 {
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--accent), var(--orange));
+            top: 30%;
+            left: 70%;
+            animation-delay: 16s;
+        }
+
+        .orb-4 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, var(--green), var(--primary));
+            top: 60%;
+            left: 20%;
+            animation-delay: 12s;
+        }
+
+        .orb-5 {
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, var(--purple), var(--secondary));
+            bottom: 30%;
+            right: 30%;
+            animation-delay: 20s;
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translate(0, 0) scale(1) rotate(0deg);
+                opacity: 0.6;
+            }
+            25% { 
+                transform: translate(100px, -100px) scale(1.2) rotate(90deg);
+                opacity: 0.8;
+            }
+            50% { 
+                transform: translate(-80px, 80px) scale(0.9) rotate(180deg);
+                opacity: 0.5;
+            }
+            75% { 
+                transform: translate(120px, 60px) scale(1.1) rotate(270deg);
+                opacity: 0.7;
+            }
+        }
+
+        /* Particles Effect */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            animation: particleFloat 15s infinite;
+            opacity: 0;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                opacity: 0;
+                transform: translateY(0) translateX(0);
+            }
+            10% {
+                opacity: 0.5;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) translateX(100px);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 100%;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 10px;
+            animation: slideDown 1s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { 
+                opacity: 0; 
+                transform: translateY(-50px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary), var(--purple), var(--secondary), var(--accent));
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            line-height: 1.2;
+            animation: gradientFlow 8s ease infinite;
+            text-shadow: 0 0 80px var(--primary-glow);
+            filter: drop-shadow(0 0 20px var(--primary-glow));
+        }
+
+        @keyframes gradientFlow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(30px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 25px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            animation: fadeInUp 0.8s ease-out;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, 
+                var(--primary), 
+                var(--purple), 
+                var(--secondary), 
+                var(--accent),
+                var(--green)
+            );
+            background-size: 400% 400%;
+            animation: gradientFlow 8s ease infinite;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent, 
+                rgba(255, 255, 255, 0.1), 
+                transparent
+            );
+            transition: left 0.8s;
+        }
+
+        .card:hover::after {
+            left: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-8px) scale(1.01);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 
+                0 30px 80px rgba(0, 245, 255, 0.3),
+                0 0 100px rgba(189, 0, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes fadeInUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(40px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--light), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            display: inline-block;
+        }
+
+        .input-group {
+            margin: 20px 0;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="password"],
+        input[type="url"] {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: var(--light);
+            font-size: 1.05rem;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 500;
+            transition: all 0.4s ease;
+            -webkit-appearance: none;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 
+                0 0 30px var(--primary-glow),
+                0 0 60px var(--purple-glow),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transform: scale(1.02);
+        }
+
+        input.error {
+            border-color: var(--secondary);
+            animation: shake 0.6s cubic-bezier(.36,.07,.19,.97);
+        }
+
+        @keyframes shake {
+            10%, 90% { transform: translateX(-2px); }
+            20%, 80% { transform: translateX(4px); }
+            30%, 50%, 70% { transform: translateX(-8px); }
+            40%, 60% { transform: translateX(8px); }
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px 28px;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-family: 'Poppins', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4);
+            transform: translate(-50%, -50%);
+            transition: width 0.8s, height 0.8s;
+        }
+
+        .btn:active::before {
+            width: 400px;
+            height: 400px;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--blue));
+            color: var(--darker);
+            box-shadow: 
+                0 10px 30px var(--primary-glow),
+                0 0 40px var(--primary-glow);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 
+                0 15px 40px var(--primary-glow),
+                0 0 60px var(--primary-glow);
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary), var(--purple));
+            color: white;
+            box-shadow: 
+                0 10px 30px var(--secondary-glow),
+                0 0 40px var(--purple-glow);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 
+                0 15px 40px var(--secondary-glow),
+                0 0 60px var(--purple-glow);
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent), var(--orange));
+            color: var(--darker);
+            box-shadow: 
+                0 10px 30px var(--accent-glow),
+                0 0 40px rgba(255, 107, 53, 0.5);
+        }
+
+        .btn-accent:hover {
+            box-shadow: 
+                0 15px 40px var(--accent-glow),
+                0 0 60px rgba(255, 107, 53, 0.5);
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--green), #00CC66);
+            color: var(--darker);
+            box-shadow: 
+                0 10px 30px var(--green-glow),
+                0 0 40px var(--green-glow);
+        }
+
+        .btn-purple {
+            background: linear-gradient(135deg, var(--purple), #9D00CC);
+            color: white;
+            box-shadow: 
+                0 10px 30px var(--purple-glow),
+                0 0 40px var(--purple-glow);
+        }
+
+        /* PIN Display - ULTRA MEJORADO */
+        .pin-display-box {
+            background: linear-gradient(135deg, var(--primary), var(--purple));
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            margin: 25px 0;
+            box-shadow: 
+                0 20px 60px var(--primary-glow),
+                0 0 100px var(--purple-glow),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            animation: pulse 3s ease-in-out infinite, glow 2s ease-in-out infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pin-display-box::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent,
+                rgba(255, 255, 255, 0.1),
+                transparent
+            );
+            transform: rotate(45deg);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { 
+                box-shadow: 
+                    0 20px 60px var(--primary-glow),
+                    0 0 100px var(--purple-glow);
+            }
+            50% { 
+                box-shadow: 
+                    0 25px 80px rgba(0, 245, 255, 0.8),
+                    0 0 120px rgba(189, 0, 255, 0.8);
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+
+        .pin-display-box .pin-label {
+            font-size: 1rem;
+            color: var(--darker);
+            font-weight: 700;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .pin-display-box #pinDisplay {
+            font-size: 5rem;
+            font-weight: 900;
+            color: var(--darker);
+            font-family: 'Space Mono', monospace;
+            text-shadow: 
+                0 4px 20px rgba(0, 0, 0, 0.4),
+                0 0 40px rgba(255, 255, 255, 0.5);
+            letter-spacing: 15px;
+            animation: numberPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes numberPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* QR Code Container - NUEVO */
+        .qr-container {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 20px auto;
+            max-width: 280px;
+            box-shadow: 
+                0 15px 50px rgba(0, 0, 0, 0.5),
+                0 0 60px var(--primary-glow);
+            animation: qrPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes qrPulse {
+            0%, 100% { 
+                box-shadow: 
+                    0 15px 50px rgba(0, 0, 0, 0.5),
+                    0 0 60px var(--primary-glow);
+            }
+            50% { 
+                box-shadow: 
+                    0 20px 70px rgba(0, 0, 0, 0.7),
+                    0 0 80px var(--primary-glow);
+            }
+        }
+
+        .qr-container canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 10px;
+        }
+
+        .qr-label {
+            text-align: center;
+            color: var(--darker);
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Share Box - MEJORADO */
+        .share-box {
+            background: linear-gradient(135deg, 
+                rgba(0, 245, 255, 0.15), 
+                rgba(189, 0, 255, 0.15)
+            );
+            border: 2px solid rgba(0, 245, 255, 0.4);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 
+                0 10px 40px rgba(0, 245, 255, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .share-box h3 {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            font-weight: 800;
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 15px;
+            margin: 10px 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .info-label {
+            font-size: 0.75rem;
+            color: #8B92B8;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 8px;
+        }
+
+        .info-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--light);
+            word-break: break-all;
+            font-family: 'Space Mono', monospace;
+        }
+
+        .copy-field {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 245, 255, 0.3);
+            border-radius: 12px;
+            color: var(--primary);
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .copy-field:hover {
+            background: rgba(0, 0, 0, 0.5);
+            border-color: var(--primary);
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-weight: 600;
+            animation: slideIn 0.6s ease-out;
+            font-size: 0.95rem;
+            border: 2px solid;
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateX(-30px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0);
+            }
+        }
+
+        .alert-success {
+            background: rgba(0, 255, 127, 0.15);
+            border-color: var(--green);
+            color: var(--green);
+            box-shadow: 0 10px 30px var(--green-glow);
+        }
+
+        .alert-error {
+            background: rgba(255, 46, 151, 0.15);
+            border-color: var(--secondary);
+            color: var(--secondary);
+            box-shadow: 0 10px 30px var(--secondary-glow);
+        }
+
+        .alert-info {
+            background: rgba(0, 245, 255, 0.15);
+            border-color: var(--primary);
+            color: var(--primary);
+            box-shadow: 0 10px 30px var(--primary-glow);
+        }
+
+        .alert-warning {
+            background: rgba(255, 215, 0, 0.15);
+            border-color: var(--accent);
+            color: var(--accent);
+            box-shadow: 0 10px 30px var(--accent-glow);
+        }
+
+        .member-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 18px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            margin: 15px 0;
+        }
+
+        .member-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--purple), var(--secondary), var(--accent));
+            background-size: 300% 300%;
+            animation: gradientFlow 8s ease infinite;
+        }
+
+        .member-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: var(--primary);
+            box-shadow: 
+                0 15px 50px var(--primary-glow),
+                0 0 60px var(--purple-glow);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive */
+        @media (min-width: 768px) {
+            .container {
+                max-width: 650px;
+                padding: 25px;
+            }
+            .logo {
+                font-size: 3.5rem;
+            }
+            .pin-display-box #pinDisplay {
+                font-size: 6rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 950px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+        <div class="orb orb-4"></div>
+        <div class="orb orb-5"></div>
+    </div>
+
+    <!-- Particles -->
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="header">
+            <div class="logo">👨‍👩‍👧‍👦 Círculo Familiar</div>
+            <div class="subtitle">✨ Ubicación · Tiempo Real · Seguro ✨</div>
+        </div>
+
+        <!-- Registration Card -->
+        <div class="card" id="registrationCard">
+            <h2 class="card-title">🔐 Registro de Usuario</h2>
+            <div class="input-group">
+                <label for="userName">👤 Nombre Completo</label>
+                <input type="text" id="userName" placeholder="Ingresa tu nombre completo" required autofocus>
+            </div>
+            <div class="input-group">
+                <label for="userPhone">📱 Número de Teléfono</label>
+                <input type="tel" id="userPhone" placeholder="Ej: +506 8888 9999" required>
+            </div>
+            <button class="btn btn-primary" onclick="sendVerificationCode()">
+                ✨ Generar Código PIN
+            </button>
+            <div id="registrationAlert"></div>
+        </div>
+
+        <!-- PIN Verification Card -->
+        <div class="card hidden" id="verificationCard">
+            <h2 class="card-title">🔐 Verificación de Seguridad</h2>
+            
+            <div class="pin-display-box">
+                <div class="pin-label">📱 TU CÓDIGO PIN</div>
+                <div id="pinDisplay">--</div>
+                <div style="font-size: 0.9rem; color: var(--darker); margin-top: 15px; opacity: 0.9; font-weight: 600;">
+                    Ingresa este código para continuar
+                </div>
+            </div>
+            
+            <div class="alert alert-info" style="margin-bottom: 25px;">
+                <strong>✅ Registrado:</strong> <span id="phoneDisplay"></span>
+            </div>
+            
+            <div class="input-group">
+                <label for="verificationCode">🔢 Ingresa el Código PIN</label>
+                <input type="text" id="verificationCode" placeholder="00" maxlength="2" required style="text-align: center; font-size: 2rem; font-weight: 900; letter-spacing: 10px; font-family: 'Space Mono', monospace;">
+            </div>
+            <button class="btn btn-success" onclick="verifyCode()">
+                ✓ Verificar Código
+            </button>
+            <button class="btn btn-purple" onclick="sendVerificationCode()" style="margin-top: 12px;">
+                🔄 Generar Nuevo Código
+            </button>
+            <div id="verificationAlert"></div>
+        </div>
+
+        <!-- Circle Choice Card -->
+        <div class="card hidden" id="circleChoiceCard">
+            <h2 class="card-title">👥 Círculo Familiar</h2>
+            <p style="color: #B8B8D8; margin-bottom: 25px; font-size: 1rem; line-height: 1.6;">
+                ¿Deseas crear un nuevo círculo o unirte a uno existente?
+            </p>
+            <button class="btn btn-primary" onclick="showCreateCircle()" style="margin-bottom: 15px;">
+                ➕ Crear Nuevo Círculo
+            </button>
+            <button class="btn btn-accent" onclick="showJoinCircle()">
+                🔗 Unirse a un Círculo
+            </button>
+        </div>
+
+        <!-- Create Circle Card -->
+        <div class="card hidden" id="createCircleCard">
+            <h2 class="card-title">➕ Crear Círculo Familiar</h2>
+            <div class="input-group">
+                <label for="circleName">📝 Nombre del Círculo</label>
+                <input type="text" id="circleName" placeholder="Ej: Familia González" required>
+            </div>
+            <div class="input-group">
+                <label for="circlePassword">🔒 Contraseña del Círculo</label>
+                <input type="password" id="circlePassword" placeholder="Mínimo 5 caracteres" maxlength="20" required oninput="checkPasswordStrength()">
+                <div style="font-size: 0.8rem; color: #8B92B8; margin-top: 8px;">
+                    Debe incluir mayúsculas y minúsculas
+                </div>
+                <div style="height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; margin-top: 12px; overflow: hidden;">
+                    <div id="passwordStrengthBar" style="height: 100%; width: 0%; transition: all 0.3s; border-radius: 3px;"></div>
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="createCircle()">
+                ✨ Crear Círculo
+            </button>
+            <button class="btn btn-secondary" onclick="backToCircleChoice()" style="margin-top: 12px;">
+                ← Atrás
+            </button>
+            <div id="createCircleAlert"></div>
+        </div>
+
+        <!-- Join Circle Card -->
+        <div class="card hidden" id="joinCircleCard">
+            <h2 class="card-title">🔗 Unirse a Círculo</h2>
+            <div class="alert alert-info">
+                💡 <strong>Consejo:</strong> Pide al creador que te comparta el enlace y la contraseña
+            </div>
+            <div class="input-group">
+                <label for="joinLink">🔗 Enlace de Invitación</label>
+                <input type="text" id="joinLink" placeholder="Pega el enlace aquí" required>
+            </div>
+            <div class="input-group">
+                <label for="joinPassword">🔒 Contraseña del Círculo</label>
+                <input type="password" id="joinPassword" placeholder="Ingresa la contraseña" required>
+            </div>
+            <button class="btn btn-primary" onclick="joinCircle()">
+                ✅ Unirse al Círculo
+            </button>
+            <button class="btn btn-secondary" onclick="backToCircleChoice()" style="margin-top: 12px;">
+                ← Atrás
+            </button>
+            <div id="joinCircleAlert"></div>
+        </div>
+
+        <!-- Device Info Card -->
+        <div class="card hidden" id="deviceCard">
+            <h2 class="card-title">📱 Tu Dispositivo</h2>
+            <div id="deviceInfo" style="display: grid; gap: 15px;"></div>
+        </div>
+
+        <!-- Battery Card -->
+        <div class="card hidden" id="batteryCard">
+            <h2 class="card-title">🔋 Estado de la Batería</h2>
+            <div id="batteryInfo"></div>
+        </div>
+
+        <!-- Location Card -->
+        <div class="card hidden" id="locationCard">
+            <h2 class="card-title">📍 Ubicación en Tiempo Real</h2>
+            <div id="locationInfo" style="display: grid; gap: 12px;"></div>
+            <div style="background: linear-gradient(135deg, rgba(0,245,255,0.15), rgba(189,0,255,0.15)); border: 2px solid rgba(0,245,255,0.4); border-radius: 15px; padding: 20px; margin-top: 20px;">
+                <div style="font-size: 0.85rem; color: #8B92B8; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700;">
+                    📍 Dirección Exacta
+                </div>
+                <div style="font-size: 1.05rem; font-weight: 600; color: var(--primary); line-height: 1.6; word-break: break-word;" id="addressText">
+                    <span class="spinner"></span> Obteniendo ubicación...
+                </div>
+                <div style="margin-top: 15px;">
+                    <a href="#" id="mapLink" target="_blank" class="btn btn-accent" style="display: none; width: 100%; text-decoration: none;">
+                        🗺️ Ver en Google Maps
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Circle Management Card -->
+        <div class="card hidden" id="circleManagementCard">
+            <h2 class="card-title">👥 Mi Círculo Familiar</h2>
+            
+            <div class="share-box">
+                <h3>🔐 Información del Círculo</h3>
+                
+                <div class="info-box">
+                    <div class="info-label">NOMBRE DEL CÍRCULO</div>
+                    <div class="info-value" id="circleNameDisplay" style="color: var(--primary);"></div>
+                </div>
+                
+                <div class="info-box" style="border-left-color: var(--accent);">
+                    <div class="info-label">CONTRASEÑA</div>
+                    <div class="info-value" id="circlePasswordDisplay" style="color: var(--accent);"></div>
+                </div>
+            </div>
+
+            <!-- QR Code Section -->
+            <div class="share-box">
+                <h3>📱 Código QR para Invitar</h3>
+                <div class="qr-container">
+                    <canvas id="qrcode"></canvas>
+                    <div class="qr-label">Escanea para unirte</div>
+                </div>
+            </div>
+
+            <div class="share-box">
+                <h3>🔗 Enlace de Invitación</h3>
+                <input type="text" id="shareLink" readonly onclick="this.select()" class="copy-field" placeholder="Generando enlace...">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px;">
+                    <button class="btn btn-primary" onclick="copyToClipboard()" style="font-size: 0.95rem; padding: 14px;">
+                        📋 Copiar
+                    </button>
+                    <button class="btn btn-accent" onclick="shareLink()" style="font-size: 0.95rem; padding: 14px;">
+                        📤 Compartir
+                    </button>
+                </div>
+            </div>
+            <div id="shareAlert"></div>
+            
+            <h3 style="margin: 35px 0 20px; background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 1.4rem; font-weight: 800;">
+                Miembros Conectados (<span id="memberCount">0</span>)
+            </h3>
+            <div id="familyMembers"></div>
+        </div>
+    </div>
+
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        // Create particles
+        const particlesContainer = document.getElementById('particles');
+        for (let i = 0; i < 50; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 15 + 's';
+            particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Global variables
+        let userData = {
+            id: null,
+            name: null,
+            phone: null,
+            verified: false,
+            device: null,
+            battery: null,
+            location: null,
+            circleId: null,
+            isCircleCreator: false
+        };
+        
+        let circleData = {
+            id: null,
+            name: null,
+            password: null,
+            creatorId: null,
+            members: {},
+            createdAt: null
+        };
+        
+        let watchId = null;
+        let lastPosition = null;
+        let verificationCodeSent = null;
+        let updateInterval = null;
+        let qrCodeInstance = null;
+
+        // Generate Random PIN (0-99)
+        function sendVerificationCode() {
+            const name = document.getElementById('userName').value.trim();
+            const phone = document.getElementById('userPhone').value.trim();
+            
+            if (!name || name.length < 3) {
+                showAlert('registrationAlert', '⚠️ Ingresa tu nombre completo (mínimo 3 caracteres)', 'error');
+                document.getElementById('userName').classList.add('error');
+                setTimeout(() => document.getElementById('userName').classList.remove('error'), 600);
+                return;
+            }
+            
+            if (!phone || phone.length < 8) {
+                showAlert('registrationAlert', '⚠️ Ingresa un número de teléfono válido (mínimo 8 dígitos)', 'error');
+                document.getElementById('userPhone').classList.add('error');
+                setTimeout(() => document.getElementById('userPhone').classList.remove('error'), 600);
+                return;
+            }
+            
+            const phoneClean = phone.replace(/[\s\+\-\(\)]/g, '');
+            if (!/^\d+$/.test(phoneClean)) {
+                showAlert('registrationAlert', '⚠️ El teléfono solo debe contener números', 'error');
+                return;
+            }
+            
+            const randomPin = Math.floor(Math.random() * 100);
+            verificationCodeSent = randomPin.toString().padStart(2, '0');
+            
+            userData.name = name;
+            userData.phone = phone;
+            
+            document.getElementById('phoneDisplay').textContent = phone;
+            document.getElementById('pinDisplay').textContent = verificationCodeSent;
+            document.getElementById('registrationCard').classList.add('hidden');
+            document.getElementById('verificationCard').classList.remove('hidden');
+            document.getElementById('verificationCode').value = '';
+            document.getElementById('verificationCode').focus();
+            
+            showAlert('verificationAlert', '✅ Código PIN generado. Ingrésalo para continuar.', 'success');
+        }
+        
+        // Verify PIN Code
+        function verifyCode() {
+            const code = document.getElementById('verificationCode').value.trim();
+            
+            if (!code || code.length !== 2) {
+                showAlert('verificationAlert', '⚠️ Ingresa el código PIN de 2 dígitos', 'error');
+                document.getElementById('verificationCode').classList.add('error');
+                setTimeout(() => document.getElementById('verificationCode').classList.remove('error'), 600);
+                return;
+            }
+            
+            if (code === verificationCodeSent) {
+                userData.verified = true;
+                userData.id = 'user-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+                
+                showAlert('verificationAlert', '✅ ¡Verificación exitosa!', 'success');
+                
+                setTimeout(() => {
+                    document.getElementById('verificationCard').classList.add('hidden');
+                    
+                    const urlParams = new URLSearchParams(window.location.search);
+                    if (urlParams.has('circle')) {
+                        showJoinCircle();
+                        document.getElementById('joinLink').value = window.location.href;
+                    } else {
+                        document.getElementById('circleChoiceCard').classList.remove('hidden');
+                    }
+                }, 1200);
+            } else {
+                showAlert('verificationAlert', '❌ Código PIN incorrecto. Intenta de nuevo.', 'error');
+                document.getElementById('verificationCode').classList.add('error');
+                setTimeout(() => document.getElementById('verificationCode').classList.remove('error'), 600);
+                document.getElementById('verificationCode').value = '';
+                document.getElementById('verificationCode').focus();
+            }
+        }
+        
+        function showCreateCircle() {
+            document.getElementById('circleChoiceCard').classList.add('hidden');
+            document.getElementById('createCircleCard').classList.remove('hidden');
+            document.getElementById('circleName').focus();
+        }
+        
+        function showJoinCircle() {
+            document.getElementById('circleChoiceCard').classList.add('hidden');
+            document.getElementById('joinCircleCard').classList.remove('hidden');
+            document.getElementById('joinLink').focus();
+        }
+        
+        function backToCircleChoice() {
+            document.getElementById('createCircleCard').classList.add('hidden');
+            document.getElementById('joinCircleCard').classList.add('hidden');
+            document.getElementById('circleChoiceCard').classList.remove('hidden');
+        }
+        
+        function checkPasswordStrength() {
+            const password = document.getElementById('circlePassword').value;
+            const bar = document.getElementById('passwordStrengthBar');
+            
+            let strength = 0;
+            if (password.length >= 5) strength += 25;
+            if (/[a-z]/.test(password)) strength += 25;
+            if (/[A-Z]/.test(password)) strength += 25;
+            if (/[0-9]/.test(password) || /[^a-zA-Z0-9]/.test(password)) strength += 25;
+            
+            bar.style.width = strength + '%';
+            
+            if (strength < 50) {
+                bar.style.background = 'var(--secondary)';
+            } else if (strength < 75) {
+                bar.style.background = 'var(--accent)';
+            } else {
+                bar.style.background = 'var(--green)';
+            }
+        }
+        
+        function createCircle() {
+            const circleName = document.getElementById('circleName').value.trim();
+            const password = document.getElementById('circlePassword').value;
+            
+            if (!circleName || circleName.length < 3) {
+                showAlert('createCircleAlert', '⚠️ Ingresa un nombre para el círculo (mínimo 3 caracteres)', 'error');
+                return;
+            }
+            
+            if (password.length < 5) {
+                showAlert('createCircleAlert', '⚠️ La contraseña debe tener mínimo 5 caracteres', 'error');
+                return;
+            }
+            
+            if (!/[a-z]/.test(password) || !/[A-Z]/.test(password)) {
+                showAlert('createCircleAlert', '⚠️ La contraseña debe incluir mayúsculas Y minúsculas', 'error');
+                return;
+            }
+            
+            circleData.id = 'circle-' + Date.now() + '-' + Math.random().toString(36).substr(2, 12);
+            circleData.name = circleName;
+            circleData.password = password;
+            circleData.creatorId = userData.id;
+            circleData.createdAt = new Date().toISOString();
+            circleData.members = {};
+            
+            userData.circleId = circleData.id;
+            userData.isCircleCreator = true;
+            
+            circleData.members[userData.id] = {
+                ...userData,
+                joinedAt: new Date().toISOString()
+            };
+            
+            localStorage.setItem(`circle_${circleData.id}`, JSON.stringify(circleData));
+            saveUserData();
+            
+            showAlert('createCircleAlert', '✅ ¡Círculo creado exitosamente!', 'success');
+            
+            setTimeout(() => {
+                initializeApp();
+            }, 1200);
+        }
+        
+        function joinCircle() {
+            const joinLink = document.getElementById('joinLink').value.trim();
+            const password = document.getElementById('joinPassword').value.trim();
+            
+            if (!joinLink) {
+                showAlert('joinCircleAlert', '⚠️ Pega el enlace de invitación', 'error');
+                return;
+            }
+            
+            if (!password) {
+                showAlert('joinCircleAlert', '⚠️ Ingresa la contraseña del círculo', 'error');
+                return;
+            }
+            
+            try {
+                let circleId = null;
+                
+                if (joinLink.includes('?circle=')) {
+                    const url = new URL(joinLink);
+                    circleId = url.searchParams.get('circle');
+                } else if (joinLink.startsWith('circle-')) {
+                    circleId = joinLink;
+                } else {
+                    showAlert('joinCircleAlert', '❌ Enlace inválido. Debe contener "?circle=" o ser un ID válido', 'error');
+                    return;
+                }
+                
+                if (!circleId) {
+                    showAlert('joinCircleAlert', '❌ No se pudo extraer el ID del círculo', 'error');
+                    return;
+                }
+                
+                const savedCircle = localStorage.getItem(`circle_${circleId}`);
+                
+                if (!savedCircle) {
+                    showAlert('joinCircleAlert', '❌ Círculo no encontrado. Verifica el enlace con el creador.', 'error');
+                    return;
+                }
+                
+                circleData = JSON.parse(savedCircle);
+                
+                if (circleData.password !== password) {
+                    showAlert('joinCircleAlert', '❌ Contraseña incorrecta. Verifica con el creador.', 'error');
+                    return;
+                }
+                
+                userData.circleId = circleId;
+                userData.isCircleCreator = false;
+                
+                circleData.members[userData.id] = {
+                    ...userData,
+                    joinedAt: new Date().toISOString()
+                };
+                
+                localStorage.setItem(`circle_${circleId}`, JSON.stringify(circleData));
+                saveUserData();
+                
+                showAlert('joinCircleAlert', `✅ ¡Bienvenido a "${circleData.name}"!`, 'success');
+                
+                setTimeout(() => {
+                    initializeApp();
+                }, 1500);
+                
+            } catch (e) {
+                console.error('Error:', e);
+                showAlert('joinCircleAlert', '❌ Error: ' + e.message, 'error');
+            }
+        }
+        
+        function initializeApp() {
+            document.getElementById('createCircleCard').classList.add('hidden');
+            document.getElementById('joinCircleCard').classList.add('hidden');
+            document.getElementById('circleChoiceCard').classList.add('hidden');
+            
+            getDeviceInfo();
+            getBatteryInfo();
+            requestLocation();
+            setupCircleManagement();
+        }
+        
+        function getDeviceInfo() {
+            const ua = navigator.userAgent;
+            const info = {
+                deviceModel: getDeviceModel(ua),
+                os: getOS(ua),
+                browser: getBrowser(ua),
+                resolution: `${screen.width}x${screen.height}`,
+                connection: navigator.connection ? navigator.connection.effectiveType || 'N/A' : 'N/A',
+                touch: 'ontouchstart' in window ? '✅ Sí' : '❌ No'
+            };
+            
+            userData.device = info;
+            
+            const html = Object.entries(info).map(([key, value]) => `
+                <div class="info-box">
+                    <div class="info-label">${key.toUpperCase()}</div>
+                    <div class="info-value" style="font-size: 1rem;">${value}</div>
+                </div>
+            `).join('');
+            
+            document.getElementById('deviceInfo').innerHTML = html;
+            document.getElementById('deviceCard').classList.remove('hidden');
+        }
+        
+        function getDeviceModel(ua) {
+            if (/iPhone/.test(ua)) return '📱 iPhone';
+            if (/iPad/.test(ua)) return '📱 iPad';
+            if (/SM-/.test(ua)) return '📱 Samsung Galaxy';
+            if (/Huawei|Honor/.test(ua)) return '📱 Huawei';
+            if (/Mi|Redmi/.test(ua)) return '📱 Xiaomi';
+            if (/Moto/.test(ua)) return '📱 Motorola';
+            if (/LG/.test(ua)) return '📱 LG';
+            if (/Alcatel/.test(ua)) return '📱 Alcatel';
+            if (/OnePlus/.test(ua)) return '📱 OnePlus';
+            if (/Android/.test(ua)) return '📱 Android';
+            if (/Windows/.test(ua)) return '💻 PC Windows';
+            if (/Mac/.test(ua)) return '💻 Mac';
+            return '📱 Dispositivo';
+        }
+        
+        function getOS(ua) {
+            if (/Windows/.test(ua)) return '🪟 Windows';
+            if (/iPhone|iPad/.test(ua)) return '📱 iOS';
+            if (/Android/.test(ua)) return '🤖 Android';
+            if (/Mac/.test(ua)) return '🍎 macOS';
+            if (/Linux/.test(ua)) return '🐧 Linux';
+            return 'SO';
+        }
+        
+        function getBrowser(ua) {
+            if (/Edg/.test(ua)) return 'Edge';
+            if (/Chrome/.test(ua)) return 'Chrome';
+            if (/Safari/.test(ua)) return 'Safari';
+            if (/Firefox/.test(ua)) return 'Firefox';
+            return 'Navegador';
+        }
+        
+        async function getBatteryInfo() {
+            if ('getBattery' in navigator) {
+                try {
+                    const battery = await navigator.getBattery();
+                    const level = Math.round(battery.level * 100);
+                    const charging = battery.charging;
+                    
+                    userData.battery = { level, charging };
+                    
+                    document.getElementById('batteryInfo').innerHTML = `
+                        <div class="info-box">
+                            <div class="info-label">NIVEL</div>
+                            <div class="info-value" style="color: ${level < 20 ? 'var(--secondary)' : 'var(--green)'};">${level}%</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">ESTADO</div>
+                            <div class="info-value">${charging ? '⚡ Cargando' : '🔌 Batería'}</div>
+                        </div>
+                    `;
+                    document.getElementById('batteryCard').classList.remove('hidden');
+                    
+                    battery.addEventListener('levelchange', () => getBatteryInfo());
+                } catch (e) {
+                    document.getElementById('batteryInfo').innerHTML = '<div class="alert alert-warning">⚠️ Batería no disponible</div>';
+                    document.getElementById('batteryCard').classList.remove('hidden');
+                }
+            }
+        }
+        
+        function requestLocation() {
+            if ('geolocation' in navigator) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        displayLocationInfo(position);
+                        getAddress(position.coords.latitude, position.coords.longitude);
+                        startTracking();
+                    },
+                    (error) => {
+                        showAlert('locationAlert', '⚠️ Permite acceso a ubicación', 'error');
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+                );
+            }
+        }
+        
+        function displayLocationInfo(position) {
+            const { latitude, longitude, accuracy, speed } = position.coords;
+            const isMoving = speed && speed > 0.3;
+            const speedKmh = speed ? (speed * 3.6).toFixed(2) : 0;
+            
+            userData.location = {
+                latitude,
+                longitude,
+                accuracy,
+                speed: speedKmh,
+                isMoving,
+                precision: accuracy < 10 ? 'Alta' : accuracy < 50 ? 'Media' : 'Baja'
+            };
+            
+            document.getElementById('locationInfo').innerHTML = `
+                <div class="info-box">
+                    <div class="info-label">COORDENADAS</div>
+                    <div class="info-value" style="font-size: 0.85rem;">${latitude.toFixed(6)}, ${longitude.toFixed(6)}</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">PRECISIÓN</div>
+                    <div class="info-value">${Math.round(accuracy)}m (${userData.location.precision})</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">ESTADO</div>
+                    <div class="info-value">${isMoving ? '🚶 Movimiento' : '🛑 Estático'}</div>
+                </div>
+                ${speed ? `
+                <div class="info-box">
+                    <div class="info-label">VELOCIDAD</div>
+                    <div class="info-value">${speedKmh} km/h</div>
+                </div>` : ''}
+            `;
+            
+            document.getElementById('locationCard').classList.remove('hidden');
+            saveData();
+            updateFamilyMembersDisplay();
+        }
+        
+        async function getAddress(lat, lng) {
+            try {
+                const response = await fetch(
+                    `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18`,
+                    { headers: { 'User-Agent': 'FamilyTracker/2.0' } }
+                );
+                
+                const data = await response.json();
+                const address = data.display_name || 'Dirección no disponible';
+                
+                document.getElementById('addressText').innerHTML = address;
+                userData.address = address;
+                
+                const mapLink = document.getElementById('mapLink');
+                mapLink.href = `https://www.google.com/maps?q=${lat},${lng}`;
+                mapLink.style.display = 'block';
+            } catch (e) {
+                document.getElementById('addressText').innerHTML = '📍 Sin conexión';
+                const mapLink = document.getElementById('mapLink');
+                mapLink.href = `https://www.google.com/maps?q=${lat},${lng}`;
+                mapLink.style.display = 'block';
+            }
+        }
+        
+        function startTracking() {
+            watchId = navigator.geolocation.watchPosition(
+                (position) => {
+                    displayLocationInfo(position);
+                    if (!lastPosition || 
+                        Math.abs(lastPosition.coords.latitude - position.coords.latitude) > 0.0001) {
+                        getAddress(position.coords.latitude, position.coords.longitude);
+                    }
+                    lastPosition = position;
+                },
+                (error) => console.error('Tracking error:', error),
+                { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+            );
+        }
+        
+        function setupCircleManagement() {
+            // Generate REAL shareable URL
+            const shareUrl = `${window.location.origin}${window.location.pathname}?circle=${circleData.id}`;
+            
+            document.getElementById('shareLink').value = shareUrl;
+            document.getElementById('circleNameDisplay').textContent = circleData.name;
+            document.getElementById('circlePasswordDisplay').textContent = circleData.password;
+            document.getElementById('circleManagementCard').classList.remove('hidden');
+            
+            // Generate QR Code
+            const qrCanvas = document.getElementById('qrcode');
+            if (qrCodeInstance) {
+                qrCanvas.innerHTML = '';
+            }
+            qrCodeInstance = new QRCode(qrCanvas, {
+                text: shareUrl,
+                width: 240,
+                height: 240,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            updateFamilyMembersDisplay();
+            
+            if (updateInterval) clearInterval(updateInterval);
+            updateInterval = setInterval(() => {
+                const saved = localStorage.getItem(`circle_${circleData.id}`);
+                if (saved) {
+                    circleData = JSON.parse(saved);
+                    updateFamilyMembersDisplay();
+                }
+            }, 5000);
+        }
+        
+        async function shareLink() {
+            const url = document.getElementById('shareLink').value;
+            
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: '👨‍👩‍👧‍👦 Únete a mi Círculo Familiar',
+                        text: `${userData.name} te invita a "${circleData.name}"\n\nContraseña: ${circleData.password}`,
+                        url: url
+                    });
+                    showAlert('shareAlert', '✅ Compartido', 'success');
+                } catch (e) {
+                    if (e.name !== 'AbortError') copyToClipboard();
+                }
+            } else {
+                copyToClipboard();
+            }
+        }
+        
+        function copyToClipboard() {
+            const link = document.getElementById('shareLink');
+            link.select();
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(link.value).then(() => {
+                    showAlert('shareAlert', '✅ Enlace copiado', 'success');
+                }).catch(() => {
+                    document.execCommand('copy');
+                    showAlert('shareAlert', '✅ Copiado', 'success');
+                });
+            } else {
+                document.execCommand('copy');
+                showAlert('shareAlert', '✅ Copiado', 'success');
+            }
+        }
+        
+        function updateFamilyMembersDisplay() {
+            const members = Object.values(circleData.members);
+            document.getElementById('memberCount').textContent = members.length;
+            
+            if (members.length === 0) {
+                document.getElementById('familyMembers').innerHTML = '<p style="color: #8B92B8; text-align: center;">No hay miembros</p>';
+                return;
+            }
+            
+            const html = members.map(member => {
+                const isMe = member.id === userData.id;
+                const battery = member.battery?.level || 0;
+                
+                return `
+                    <div class="member-card">
+                        <h3 style="background: linear-gradient(135deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 1.2rem; margin-bottom: 15px;">
+                            ${member.name} ${isMe ? '(Tú)' : ''}
+                        </h3>
+                        
+                        <div class="info-box">
+                            <div class="info-label">DISPOSITIVO</div>
+                            <div class="info-value" style="font-size: 0.95rem;">${member.device?.deviceModel || 'N/A'}</div>
+                        </div>
+                        
+                        ${member.location ? `
+                        <div class="info-box">
+                            <div class="info-label">UBICACIÓN</div>
+                            <div class="info-value" style="font-size: 0.85rem;">${member.address || 'Cargando...'}</div>
+                        </div>
+                        <div class="info-box">
+                            <div class="info-label">VELOCIDAD</div>
+                            <div class="info-value">${member.location.speed} km/h ${member.location.isMoving ? '🚶' : '🛑'}</div>
+                        </div>
+                        ` : ''}
+                        
+                        <div class="info-box">
+                            <div class="info-label">BATERÍA</div>
+                            <div class="info-value" style="color: ${battery < 20 ? 'var(--secondary)' : 'var(--green)'};">${battery}% ${member.battery?.charging ? '⚡' : '🔌'}</div>
+                        </div>
+                        
+                        ${member.location ? `
+                        <a href="https://www.google.com/maps?q=${member.location.latitude},${member.location.longitude}" target="_blank" class="btn btn-primary" style="margin-top: 15px; text-decoration: none; font-size: 0.9rem; padding: 12px;">
+                            🗺️ Ver en Mapa
+                        </a>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+            
+            document.getElementById('familyMembers').innerHTML = html;
+        }
+        
+        function saveData() {
+            saveUserData();
+            if (circleData.id && userData.id) {
+                circleData.members[userData.id] = {
+                    ...userData,
+                    lastSeen: new Date().toISOString()
+                };
+                localStorage.setItem(`circle_${circleData.id}`, JSON.stringify(circleData));
+            }
+        }
+        
+        function saveUserData() {
+            localStorage.setItem('userData', JSON.stringify(userData));
+            if (circleData.id) {
+                localStorage.setItem('currentCircleId', circleData.id);
+            }
+        }
+        
+        function showAlert(elementId, message, type) {
+            const alertDiv = document.getElementById(elementId);
+            alertDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => { alertDiv.innerHTML = ''; }, 5000);
+        }
+        
+        window.addEventListener('load', () => {
+            const saved = localStorage.getItem('userData');
+            const circleId = localStorage.getItem('currentCircleId');
+            
+            if (saved && circleId) {
+                try {
+                    userData = JSON.parse(saved);
+                    if (userData.verified && userData.circleId) {
+                        const circle = localStorage.getItem(`circle_${userData.circleId}`);
+                        if (circle) {
+                            circleData = JSON.parse(circle);
+                            document.getElementById('registrationCard').classList.add('hidden');
+                            initializeApp();
+                        }
+                    }
+                } catch (e) {
+                    console.error('Load error:', e);
+                }
+            }
+        });
+        
+        window.addEventListener('beforeunload', () => {
+            if (watchId) navigator.geolocation.clearWatch(watchId);
+            if (updateInterval) clearInterval(updateInterval);
+            saveData();
+        });
+    </script>
+</body>
+</html>
